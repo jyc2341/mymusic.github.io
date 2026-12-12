@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+	<meta name="theme-color" content="#0E0F1A" />
+	<title>My music</title>
+	<link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="page-home">
+
+<div class="app">
+
+	<!-- ===== 顶部栏 ===== -->
+	<header class="topbar" id="topbar">
+		<button class="tb-btn" id="btnBack" title="返回">
+			<svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+		</button>
+		<h1 class="tb-title" id="tbTitle">My music</h1>
+		<div class="tb-actions">
+			<button class="tb-btn" id="btnSearchTop" title="搜索">
+				<svg viewBox="0 0 24 24" width="21" height="21"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+			</button>
+		</div>
+	</header>
+
+	<!-- ===== 内容区 ===== -->
+	<main class="main" id="main">
+
+		<!-- ---------- 首页 ---------- -->
+		<section class="view view-home" id="viewHome">
+			<div class="hero">
+				<p class="hero-hi">你好，欢迎回来</p>
+				<h2 class="hero-title">今天想听点什么？</h2>
+				<button class="hero-search" id="btnSearchHome">
+					<svg viewBox="0 0 24 24" width="17" height="17"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+					<span>搜索歌曲、歌手</span>
+				</button>
+			</div>
+
+			<!-- 快捷入口 -->
+			<div class="quick-grid">
+				<button class="quick quick-play" id="quickPlay">
+					<span class="q-icon">
+						<svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+					</span>
+					<span class="q-text"><b>随机播放</b><em id="quickCount">0 首歌曲</em></span>
+				</button>
+				<button class="quick quick-random" id="quickRandom">
+					<span class="q-icon">
+						<svg viewBox="0 0 24 24" width="22" height="22"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+					</span>
+					<span class="q-text"><b>换一批</b><em>刷新推荐</em></span>
+				</button>
+			</div>
+
+			<!-- 个性化推荐 -->
+			<div class="sec-head">
+				<h3>为你推荐</h3>
+				<button class="sec-more" id="moreRecommend">换一批</button>
+			</div>
+			<p class="rec-tip hidden" id="recTip"></p>
+			<div class="rec-grid" id="recGrid">
+				<div class="rec-skel"></div>
+				<div class="rec-skel"></div>
+				<div class="rec-skel"></div>
+				<div class="rec-skel"></div>
+			</div>
+
+			<!-- 最近播放 -->
+			<div class="sec-head">
+				<h3>我的歌单</h3>
+				<button class="sec-more" id="btnAddFromHome">添加</button>
+			</div>
+			<div class="mine-list" id="homeMine"></div>
+		</section>
+
+		<!-- ---------- 搜索 ---------- -->
+		<section class="view view-search hidden" id="viewSearch">
+			<!-- 搜索区（音源只影响搜索） -->
+			<div class="search-bar">
+				<svg viewBox="0 0 24 24" width="18" height="18"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+				<input id="searchInput" type="search" placeholder="搜索歌曲、歌手" autocomplete="off" />
+				<button class="sb-clear hidden" id="searchClear">✕</button>
+			</div>
+
+			<div class="search-row-2">
+				<div class="source-tabs source-tabs-sm" id="sourceTabs">
+					<button class="source-tab active" data-source="netease">网易云搜索</button>
+					<button class="source-tab" data-source="inmp3">IN音乐搜索</button>
+				</div>
+			</div>
+
+			<div class="hot-words" id="hotWords"></div>
+
+			<div class="online-status" id="onlineStatus"></div>
+			<ul class="song-list" id="searchList"></ul>
+
+			<!-- ===== 发现区（固定网易云） ===== -->
+			<div class="sec-head sec-head-disc">
+				<h3>排行榜</h3>
+				<span class="sec-tag">网易云</span>
+			</div>
+			<div class="chips" id="chartChips"></div>
+
+			<!-- 当前歌单提示（浏览歌单时显示） -->
+			<div class="pl-current hidden" id="plCurrent">
+				<span>正在浏览</span>
+				<span class="plc-name" id="plCurrentName"></span>
+				<button class="plc-back" id="plCurrentBack">返回</button>
+			</div>
+
+			<!-- 歌单横滑区（搜索结果出现时隐藏） -->
+			<div class="playlist-block" id="discoverZone">
+				<div class="sec-head sec-head-sm">
+					<h3>精选歌单</h3>
+					<button class="sec-more" id="playlistRefresh">换一批</button>
+				</div>
+				<div class="pl-scroll" id="plScroll">
+					<div class="pl-skel"></div>
+					<div class="pl-skel"></div>
+					<div class="pl-skel"></div>
+				</div>
+			</div>
+		</section>
+
+		<!-- ---------- 播放页 ---------- -->
+		<section class="view view-player hidden" id="viewPlayer">
+			<div class="player-bg" id="playerBg"></div>
+
+			<!-- 封面区（点击切歌词） -->
+			<div class="cover-stage" id="coverStage">
+				<div class="cover-art" id="coverArt">
+					<div class="cover-inner" id="coverInner">
+						<span id="coverText">♪</span>
+					</div>
+				</div>
+				<button class="lyric-hint" id="lyricHint">歌词</button>
+			</div>
+
+			<!-- 歌词区 -->
+			<div class="lyric-stage hidden" id="lyricStage">
+				<button class="lyric-back" id="lyricBack" title="返回封面">
+					<svg viewBox="0 0 24 24" width="16" height="16"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+					<span>封面</span>
+				</button>
+				<div class="lyric-scroll" id="lyricScroll">
+					<div class="lyric-inner" id="lyricInner">
+						<p class="lyric-empty">歌词加载中</p>
+					</div>
+				</div>
+			</div>
+
+			<div class="p-meta">
+				<h2 class="p-title" id="pTitle">还没有播放歌曲</h2>
+				<p class="p-artist" id="pArtist">去首页挑一首吧</p>
+			</div>
+
+			<div class="p-progress">
+				<input class="seek" id="seek" type="range" min="0" max="1000" value="0" step="1" />
+				<div class="p-times">
+					<span id="curTime">00:00</span>
+					<span id="totalTime">00:00</span>
+				</div>
+			</div>
+
+			<div class="p-controls">
+				<button class="p-sub" id="btnMode" title="播放模式">
+					<svg id="iconModeList" viewBox="0 0 24 24" width="21" height="21"><path d="M4 7h11M4 12h11M4 17h7M18 13v7M18 13l3 2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+				</button>
+				<button class="p-skip" id="btnPrev" title="上一首">
+					<svg viewBox="0 0 24 24" width="28" height="28"><path d="M18 5v14L8 12z" fill="currentColor"/><rect x="5" y="5" width="1.8" height="14" rx=".9" fill="currentColor"/></svg>
+				</button>
+				<button class="p-play" id="btnPlay" title="播放">
+					<svg id="iconPlay" viewBox="0 0 24 24" width="32" height="32"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+					<svg id="iconPause" class="hidden" viewBox="0 0 24 24" width="32" height="32"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>
+				</button>
+				<button class="p-skip" id="btnNext" title="下一首">
+					<svg viewBox="0 0 24 24" width="28" height="28"><path d="M6 5v14l10-7z" fill="currentColor"/><rect x="17.2" y="5" width="1.8" height="14" rx=".9" fill="currentColor"/></svg>
+				</button>
+				<button class="p-sub" id="btnQueue" title="播放列表">
+					<svg viewBox="0 0 24 24" width="21" height="21"><path d="M4 6h16M4 12h10M4 18h13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+				</button>
+			</div>
+
+			<div class="p-extra">
+				<button class="p-extra-btn" id="btnFav" title="收藏">
+					<svg id="iconFavOff" viewBox="0 0 24 24" width="19" height="19"><path d="M12 20s-7-4.5-7-9.5A4 4 0 0112 7a4 4 0 017 3.5C19 15.5 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+					<svg id="iconFavOn" class="hidden" viewBox="0 0 24 24" width="19" height="19"><path d="M12 20s-7-4.5-7-9.5A4 4 0 0112 7a4 4 0 017 3.5C19 15.5 12 20 12 20z" fill="currentColor"/></svg>
+					<span id="favText">收藏</span>
+				</button>
+				<button class="p-extra-btn" id="btnTimer" title="睡眠定时">
+					<svg viewBox="0 0 24 24" width="19" height="19"><circle cx="12" cy="13" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 9.5V13l2.5 1.8M9 3h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+					<span id="timerText">定时</span>
+				</button>
+			</div>
+
+			<button class="p-vol-toggle" id="btnVolume">
+				<svg viewBox="0 0 24 24" width="17" height="17"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+				<span>音量</span>
+			</button>
+			<div class="p-volume hidden" id="volumeRow">
+				<input class="seek" id="volume" type="range" min="0" max="100" value="100" step="1" />
+			</div>
+		</section>
+
+		<!-- ---------- 我的 ---------- -->
+		<section class="view view-mine hidden" id="viewMine">
+			<!-- 账号信息 -->
+			<div class="mine-account hidden" id="mineAccount">
+				<div class="mine-avatar" style="width:42px;height:42px;border-radius:14px;font-size:18px;">♪</div>
+				<div class="acc-main">
+					<div class="acc-name" id="accName">用户</div>
+					<div class="acc-sub" id="accSub">云仓账号</div>
+				</div>
+				<button class="acc-out" id="btnLogout">退出</button>
+			</div>
+
+			<div class="mine-head">
+				<div class="mine-avatar">♪</div>
+				<div class="mine-info">
+					<h2>我的音乐</h2>
+					<p><span id="favCount">0</span> 首收藏 · <span id="listCount">0</span> 首在列</p>
+				</div>
+			</div>
+
+			<div class="mine-actions">
+				<button class="mine-act" id="btnAdd">
+					<span class="ma-icon">＋</span>
+					<span>添加歌曲</span>
+				</button>
+				<button class="mine-act" id="btnPlayAll">
+					<span class="ma-icon">▶</span>
+					<span>全部播放</span>
+				</button>
+				<button class="mine-act" id="btnClear">
+					<span class="ma-icon">🗑</span>
+					<span>清空列表</span>
+				</button>
+			</div>
+
+			<!-- 收藏 / 播放列表 切换 -->
+			<div class="mine-tabs" id="mineTabs">
+				<button class="mine-tab active" data-tab="fav">我喜欢的音乐 <em id="favBadge">0</em></button>
+				<button class="mine-tab" data-tab="all">播放列表 <em id="allBadge">0</em></button>
+			</div>
+
+			<!-- 收藏列表 -->
+			<div class="mine-pane" id="paneFav">
+				<ul class="song-list" id="favList"></ul>
+				<p class="empty" id="favEmpty">还没有收藏的歌<br/>播放时点 ♡ 就能收藏</p>
+			</div>
+
+			<!-- 播放列表 -->
+			<div class="mine-pane hidden" id="paneAll">
+				<ul class="song-list" id="list"></ul>
+				<p class="empty" id="listEmpty">还没有歌曲，点上面「添加歌曲」试试</p>
+			</div>
+		</section>
+
+	</main>
+
+	<!-- ===== 底部迷你播放条 ===== -->
+	<div class="mini-bar" id="miniBar">
+		<div class="mini-cover" id="miniCover"><span>♪</span></div>
+		<div class="mini-info" id="miniTap">
+			<div class="mini-title" id="miniTitle">还没有播放歌曲</div>
+			<div class="mini-artist" id="miniArtist">点这里开始</div>
+		</div>
+		<button class="mini-btn" id="miniPlay" title="播放">
+			<svg id="miniIconPlay" viewBox="0 0 24 24" width="24" height="24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+			<svg id="miniIconPause" class="hidden" viewBox="0 0 24 24" width="24" height="24"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>
+		</button>
+		<button class="mini-btn" id="miniNext" title="下一首">
+			<svg viewBox="0 0 24 24" width="23" height="23"><path d="M6 5v14l10-7z" fill="currentColor"/><rect x="17.2" y="5" width="1.8" height="14" rx=".9" fill="currentColor"/></svg>
+		</button>
+		<div class="mini-progress"><i id="miniProgress"></i></div>
+	</div>
+
+	<!-- ===== 底部导航 ===== -->
+	<nav class="tabbar" id="tabbar">
+		<button class="tab active" data-view="home">
+			<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 10.5L12 4l8 6.5V20a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+			<span>首页</span>
+		</button>
+		<button class="tab" data-view="search">
+			<svg viewBox="0 0 24 24" width="22" height="22"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+			<span>发现</span>
+		</button>
+		<button class="tab" data-view="mine">
+			<svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M4.5 20c1.2-3.6 4.2-5.3 7.5-5.3S18.3 16.4 19.5 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+			<span>我的</span>
+		</button>
+	</nav>
+
+	<div class="toast" id="toast"></div>
+</div>
+
+<!-- ===== 播放队列弹层 ===== -->
+<div class="sheet-mask hidden" id="queueMask">
+	<div class="sheet sheet-tall">
+		<div class="sheet-head">
+			<span class="sheet-title-left">播放队列 <em id="queueCount">0</em></span>
+			<button class="sheet-x" id="queueClose">✕</button>
+		</div>
+		<ul class="song-list queue-list" id="queueList"></ul>
+		<p class="empty" id="queueEmpty">队列是空的</p>
+	</div>
+</div>
+
+<!-- ===== 添加歌曲弹层 ===== -->
+<div class="sheet-mask hidden" id="addMask">
+	<div class="sheet">
+		<div class="sheet-title">添加歌曲</div>
+		<button class="sheet-item" id="pickOnline">
+			<span class="si-icon">🌐</span>
+			<span class="si-main">自动获取网络音乐<em>从热门榜单拉取，点一下就有歌听</em></span>
+		</button>
+		<button class="sheet-item" id="pickLocal">
+			<span class="si-icon">📁</span>
+			<span class="si-main">从手机选择音乐<em>支持多选，自动加入列表</em></span>
+		</button>
+		<button class="sheet-item" id="pickUrl">
+			<span class="si-icon">🔗</span>
+			<span class="si-main">添加在线链接<em>http(s) 直链的 mp3 / m4a 等</em></span>
+		</button>
+		<button class="sheet-item" id="pickPaste">
+			<span class="si-icon">📋</span>
+			<span class="si-main">从剪切板粘贴链接<em>快速导入分享来的音频地址</em></span>
+		</button>
+		<button class="sheet-cancel" id="addCancel">取消</button>
+	</div>
+</div>
+
+<!-- ===== 在线链接弹层 ===== -->
+<div class="sheet-mask hidden" id="urlMask">
+	<div class="sheet">
+		<div class="sheet-title">添加在线音乐</div>
+		<label class="field">
+			<span>音频地址</span>
+			<input id="urlInput" type="url" inputmode="url" placeholder="https://example.com/song.mp3" />
+		</label>
+		<label class="field">
+			<span>歌曲名（可选）</span>
+			<input id="urlTitle" type="text" placeholder="留空则自动识别" />
+		</label>
+		<div class="sheet-row">
+			<button class="ghost-btn" id="urlCancel">取消</button>
+			<button class="primary-btn" id="urlOk">添加</button>
+		</div>
+	</div>
+</div>
+
+<!-- ===== 睡眠定时弹层 ===== -->
+<div class="sheet-mask hidden" id="timerMask">
+	<div class="sheet">
+		<div class="sheet-title">睡眠定时</div>
+		<div class="timer-opts" id="timerOpts">
+			<button class="timer-opt" data-min="15">15 分钟</button>
+			<button class="timer-opt" data-min="30">30 分钟</button>
+			<button class="timer-opt" data-min="45">45 分钟</button>
+			<button class="timer-opt" data-min="60">60 分钟</button>
+			<button class="timer-opt" data-min="90">90 分钟</button>
+			<button class="timer-opt" data-min="end">播完当前曲</button>
+		</div>
+		<div class="timer-status hidden" id="timerStatus"></div>
+		<button class="sheet-cancel hidden" id="timerCancel">取消定时</button>
+		<button class="sheet-cancel" id="timerClose">关闭</button>
+	</div>
+</div>
+
+<!-- ===== 登录页 ===== -->
+<div class="login-page hidden" id="loginPage">
+	<div class="login-bg"></div>
+
+	<div class="login-box">
+		<div class="login-logo">♪</div>
+		<h1 class="login-title">My music</h1>
+		<p class="login-sub">登录后即可开始听歌</p>
+
+		<button class="login-btn" id="btnLogin">
+			<svg viewBox="0 0 24 24" width="19" height="19"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M4.5 20c1.2-3.6 4.2-5.3 7.5-5.3S18.3 16.4 19.5 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+			<span>使用云仓账号登录</span>
+		</button>
+
+		<div class="login-status hidden" id="loginStatus"></div>
+
+		<p class="login-tip" id="loginTip"></p>
+	</div>
+</div>
+
+<script src="js/player.js"></script>
+<script src="js/online.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
